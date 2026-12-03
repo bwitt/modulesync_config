@@ -2,7 +2,7 @@
 name: 🏷️ Pull Request Labeler
 
 on:
-  - pull_request_target
+  - pull_request
 
 permissions:
   contents: read
@@ -11,7 +11,8 @@ jobs:
   labeler:
     name: Labeler
     runs-on: ubuntu-latest
-    if: github.repository_owner == 'voxpupuli'
+    # fork PRs get a read-only token; release PRs come from branches in this repo
+    if: github.repository_owner == 'voxpupuli' && github.event.pull_request.head.repo.full_name == github.repository
     permissions:
       pull-requests: write
     steps:
