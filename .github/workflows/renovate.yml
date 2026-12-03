@@ -51,12 +51,14 @@ jobs:
     container: ghcr.io/voxpupuli/renovate:latest
     steps:
       - name: checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: renovate
+        env:
+          MODULES: ${{ inputs.modules }}
         run: |
             mkdir -p /root/.ssh
             ssh-keyscan github.com > /root/.ssh/known_hosts
-            echo "${{ secrets.PCCI_SSH_PRIVATE_KEY }}" > /root/.ssh/id_ed25519
+            echo "$RENOVATE_GIT_PRIVATE_KEY" > /root/.ssh/id_ed25519
             chmod 600 /root/.ssh/id_ed25519
             ssh-agent -a $SSH_AUTH_SOCK > /dev/null
             ssh-add /root/.ssh/id_ed25519
@@ -66,9 +68,9 @@ jobs:
             git config --global user.signingkey /root/.ssh/id_ed25519
             git config --global commit.gpgsign true
             repositories=""
-            if [[ -z "${{ inputs.modules }}" ]]; then
+            if [[ -z "$MODULES" ]]; then
               repositories=$(yq -r 'to_entries[] | "voxpupuli/"+.value' managed_modules.yml)
             else
-              repositories=$(for repo in ${{ inputs.modules }}; do echo voxpupuli/$repo; done)
+              repositories=$(for repo in $MODULES; do echo voxpupuli/$repo; done)
             fi
             renovate $repositories

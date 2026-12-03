@@ -43,9 +43,11 @@ jobs:
           ruby-version: ruby
           bundler-cache: true
       - name: Add SSH key
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.PCCI_SSH_PRIVATE_KEY }}
         run: |
             mkdir -p ~/.ssh
-            echo "${{ secrets.PCCI_SSH_PRIVATE_KEY }}" > ~/.ssh/github_actions
+            echo "$SSH_PRIVATE_KEY" > ~/.ssh/github_actions
             chmod 600 ~/.ssh/github_actions
             ssh-agent -a $SSH_AUTH_SOCK > /dev/null
             ssh-add ~/.ssh/github_actions
